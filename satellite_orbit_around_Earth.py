@@ -1,4 +1,5 @@
 from vpython import *
+from collections import deque
 
 
 # --------------Earth---------------------------------------------
@@ -25,8 +26,9 @@ rover = sphere(
     color=color.red,
 )
 rover_trail = curve(color=color.red)
-rover_relative_positions = []
-MAX_TRAIL = 2000
+MAX_TRAIL = 500
+TRAIL_INTERVAL = 5
+rover_relative_positions = deque(maxlen=MAX_TRAIL)
 
 
 scene.width = 1000
@@ -41,7 +43,7 @@ scene.range = 5e7
 # Constants
 G = 6.67e-11
 dt = 50
-
+omega_earth = 2*pi / 86400
 
 earth_mass = 5.972e24  # Mass of Earth in kg
 moon_mass = 7.342e22  # Mass of Moon in kg
@@ -50,11 +52,9 @@ moon_mass = 7.342e22  # Mass of Moon in kg
 moon_velocity = vec(1082, 0, 0)
 v_orbit = sqrt(G * moon_mass / mag(rover.pos - moon.pos))  # local circular speed around the Moon
 rover_velocity = moon_velocity + vec(-v_orbit, 0, 0)
-earth_velocity = earth_velocity = -moon_velocity * (moon_mass / earth_mass) #Keeping the center of mass stationary
+earth_velocity = -moon_velocity * (moon_mass / earth_mass)
 
-# Constants
-G = 6.67e-11
-dt = 50
+frame = 0
 
 
 
@@ -94,17 +94,14 @@ while True:
     earth_velocity = earth_velocity + 0.5 * (a_earth + new_a_earth) * dt
     rover_velocity = rover_velocity + 0.5 * (a_rover + new_a_rover) * dt
     
-    #Earth's rotation
-    omega_earth = 2*pi / 86400   # radians per second
     earth.rotate(angle=omega_earth * dt, axis=vec(0,1,0))
 
     scene.center = moon.pos
 
-    # Trail relative to moon
-    rover_relative_positions.append(rover.pos - moon.pos)
-    if len(rover_relative_positions) > MAX_TRAIL:
-        rover_relative_positions.pop(0)
-    rover_trail.clear()
-    for rp in rover_relative_positions:
-        rover_trail.append(moon.pos + rp)
+    frame += 1
+    if frame % TRAIL_INTERVAL == 0:
+        rover_relative_positions.append(rover.pos - moon.pos)
+        rover_trail.clear()
+        for rp in rover_relative_positions:
+            rover_trail.append(moon.pos + rp)
     

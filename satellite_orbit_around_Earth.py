@@ -47,6 +47,7 @@ omega_earth = 2*pi / 86400
 
 earth_mass = 5.972e24  # Mass of Earth in kg
 moon_mass = 7.342e22  # Mass of Moon in kg
+rover_mass = 1000  # Mass of the rover in kg
 
 # Initial velocity (sideways)
 moon_velocity = vec(1082, 0, 0)
@@ -56,6 +57,11 @@ earth_velocity = -moon_velocity * (moon_mass / earth_mass)
 
 frame = 0
 
+
+PE = -G * earth_mass * moon_mass / mag(moon.pos - earth.pos) - G * earth_mass * rover_mass / mag(rover.pos - earth.pos) - G * moon_mass * rover_mass / mag(rover.pos - moon.pos)
+KE = 0.5 * moon_mass * mag(moon_velocity)**2 + 0.5 * earth_mass * mag(earth_velocity)**2 + 0.5 * rover_mass * mag(rover_velocity)**2
+
+ME = PE + KE 
 
 
 while True:
@@ -104,4 +110,12 @@ while True:
         rover_trail.clear()
         for rp in rover_relative_positions:
             rover_trail.append(moon.pos + rp)
+
+    # Energy calculations
+    PE = -G * earth_mass * moon_mass / mag(moon.pos - earth.pos) - G * earth_mass * rover_mass / mag(rover.pos - earth.pos) - G * moon_mass * rover_mass / mag(rover.pos - moon.pos)
+    KE = 0.5 * moon_mass * mag(moon_velocity)**2 + 0.5 * earth_mass * mag(earth_velocity)**2 + 0.5 * rover_mass * mag(rover_velocity)**2
+    ME = PE + KE
+
+    if frame % 50 == 0:  # Print energy every 50 frames
+        print(f"Frame: {frame}, PE: {PE:.2e} J, KE: {KE:.2e} J, ME: {ME:.2e} J")
     
